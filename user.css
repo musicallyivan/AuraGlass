@@ -1657,24 +1657,57 @@ body.auraglass-low-power #auraglass-bg-aurora {
   }
 }
 
-/* Spotify's Ctrl+K quick-search popup is rendered above the current page.
-   Keep it opaque so home cards and recommendations do not show through. */
-[role="dialog"]:has(input),
-[role="listbox"] {
-  background: rgba(18, 20, 34, 0.98) !important;
-  color: var(--spice-text) !important;
+/* Ctrl+K uses a separate search modal with its own surface and input. */
+:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA) {
+  box-sizing: border-box;
+  width: min(660px, calc(100vw - 32px)) !important;
+  max-height: calc(100vh - 116px);
+  background: linear-gradient(145deg, #24283e, #141727) !important;
+  color: var(--spice-text, #f3f4ff) !important;
   border: 1px solid var(--auraglass-border-bright) !important;
-  border-radius: var(--auraglass-radius-md) !important;
+  border-radius: var(--auraglass-radius-lg) !important;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68),
     inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-  backdrop-filter: blur(24px) saturate(145%);
 }
 
-[role="dialog"]:has(input) input {
-  color: var(--spice-text) !important;
+:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA):has(:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh):placeholder-shown):not(:has(:is(.search-modal-hasResults, .aIWRvSjvEN4rTMCIi4vG, [role="option"]))) {
+  height: auto !important;
+  min-height: 0 !important;
 }
 
-[role="option"]:hover,
-[role="option"][aria-selected="true"] {
+.search-modal-emptyStateContainer,
+.sFFh5DkVxeEcgBGFOvUE {
+  color: var(--spice-subtext, #c0c6df);
+}
+
+:is(.search-modal-searchBar, .TQb3mB9R6qGsxvPnCurA, .zi377dMLSwXnFiejYnRa) {
+  min-height: 52px;
+  background: #2d334c !important;
+  color: var(--spice-text, #f3f4ff) !important;
+  border-radius: var(--auraglass-radius-pill) !important;
+}
+
+:is(.search-modal-searchBar, .TQb3mB9R6qGsxvPnCurA, .zi377dMLSwXnFiejYnRa):focus-within {
+  outline: 1px solid var(--spice-button-active, #ad9df6);
+  outline-offset: -1px;
+}
+
+:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh) {
+  background: transparent !important;
+  color: var(--spice-text, #f3f4ff) !important;
+  font-size: 19px !important;
+}
+
+:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh)::placeholder {
+  color: var(--spice-subtext, #c0c6df) !important;
+  opacity: 1;
+}
+
+:is(.search-modal-searchIcon, .HN_3fmk5t15DGlzDbx1_, .NG1F0VTHk73cEJ8TNfOn) {
+  color: var(--spice-text, #f3f4ff) !important;
+}
+
+:is(.search-modal-listbox, .SUOB9gChfkiToLTPl9Bc) [role="option"]:is(:hover, [aria-selected="true"]),
+:is(.search-modal-isSelected, .sKrYQkHlFOyAc0bM142q) {
   background: rgba(var(--spice-rgb-button), 0.22) !important;
 }
