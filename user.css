@@ -1658,7 +1658,20 @@ body.auraglass-low-power #auraglass-bg-aurora {
 }
 
 /* Ctrl+K uses a separate search modal with its own surface and input. */
-:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA) {
+.ReactModalPortal:has(:is(.search-modal-modalBase, ._ZcO2wuO5dP3TbjEukA)),
+.ReactModalPortal:has([role="dialog"] input[role="combobox"]),
+body > :not(#main):has(> :is(.search-modal-modalWrapper, ._p8ywioveAdTZ8yZmPfr)) {
+  position: relative;
+  z-index: 10000;
+}
+
+:is(.search-modal-modalWrapper, ._p8ywioveAdTZ8yZmPfr),
+.ReactModalPortal:has([role="dialog"] input[role="combobox"]) > .ReactModal__Overlay {
+  z-index: 10000 !important;
+}
+
+:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA),
+:where(.ReactModalPortal) [role="dialog"]:has(input[role="combobox"]):not(:has(:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA))) {
   box-sizing: border-box;
   width: min(660px, calc(100vw - 32px)) !important;
   max-height: calc(100vh - 116px);
@@ -1668,6 +1681,10 @@ body.auraglass-low-power #auraglass-bg-aurora {
   border-radius: var(--auraglass-radius-lg) !important;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68),
     inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+:is(.search-modal-modalAfterOpen, .DoibN62ZFcOCvZ0f6xK5):not(:is(.search-modal-modalBeforeClose, .s75RW4QQV6LZ_NCdFtag)) {
+  opacity: 1 !important;
 }
 
 :is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA):has(:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh):placeholder-shown):not(:has(:is(.search-modal-hasResults, .aIWRvSjvEN4rTMCIi4vG, [role="option"]))) {
@@ -1692,13 +1709,15 @@ body.auraglass-low-power #auraglass-bg-aurora {
   outline-offset: -1px;
 }
 
-:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh) {
-  background: transparent !important;
+:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh),
+:where(.ReactModalPortal) [role="dialog"] input[role="combobox"] {
+  background: #2d334c !important;
   color: var(--spice-text, #f3f4ff) !important;
   font-size: 19px !important;
 }
 
-:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh)::placeholder {
+:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh)::placeholder,
+:where(.ReactModalPortal) [role="dialog"] input[role="combobox"]::placeholder {
   color: var(--spice-subtext, #c0c6df) !important;
   opacity: 1;
 }
