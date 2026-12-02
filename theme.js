@@ -1349,6 +1349,26 @@
     mountWindowControls(globalNav);
   }
 
+  // Give Spotify's quick-search shortcut priority, then fall back to its toolbar search.
+  window.addEventListener("keydown", (event) => {
+    if ((!event.ctrlKey && !event.metaKey) || event.altKey || event.shiftKey ||
+        event.repeat || event.isComposing || event.key.toLowerCase() !== "k") return;
+
+    setTimeout(() => {
+      const active = document.activeElement;
+      if (active?.closest('.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA, [role="dialog"]')) return;
+
+      const quickSearch = document.querySelector(".search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA");
+      if (quickSearch?.getClientRects().length && getComputedStyle(quickSearch).visibility === "visible") return;
+
+      const search = document.querySelector(
+        '.Root__globalNav input[data-testid="search-input"], ' +
+        '.Root__globalNav input[type="search"], .main-globalNav-searchInputContainer input'
+      );
+      if (search?.getClientRects().length && search !== active) search.focus();
+    }, 180);
+  }, { capture: true });
+
   // Keyboard shortcuts: Alt + S (Showcase), Esc (close Showcase)
   window.addEventListener("keydown", (e) => {
     const target = e.target;
