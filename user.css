@@ -289,6 +289,66 @@ body:not(.auraglass-disable-glass-headers) .main-view-container__scroll-node-chi
   background: transparent !important;
 }
 
+#auraglass-window-controls:not([hidden]) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline: 8px;
+  padding: 3px;
+  border: 1px solid var(--auraglass-border);
+  border-radius: var(--auraglass-radius-pill);
+  background: var(--auraglass-card-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+#auraglass-window-controls,
+#auraglass-window-controls button {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+#auraglass-window-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--auraglass-radius-pill);
+  background: transparent;
+  color: var(--spice-text, #fff);
+  cursor: pointer;
+}
+
+#auraglass-window-controls button:hover,
+#auraglass-window-controls button:focus-visible {
+  background: var(--auraglass-card-hover-bg);
+}
+
+#auraglass-window-controls button:focus-visible {
+  outline: 2px solid var(--spice-button, currentColor);
+  outline-offset: -2px;
+}
+
+#auraglass-window-controls button:last-child:hover {
+  background: rgba(224, 67, 94, 0.44);
+}
+
+#auraglass-window-controls svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#auraglass-window-controls button:not(.auraglass-window-maximized) .auraglass-restore-icon {
+  display: none;
+}
+
 /* Search Input Bar */
 .main-globalNav-searchInputContainer form,
 div[data-testid="root"] form[role="search"] {

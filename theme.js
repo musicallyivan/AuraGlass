@@ -1131,6 +1131,113 @@
       });
   }
 
+  async function mountWindowControls(host) {
+    if (!/Windows/i.test(navigator.userAgent) || document.getElementById("auraglass-window-controls")) return;
+
+    const platform = Spicetify.Platform;
+    const windowState = platform?.FocusMainWindowAPI?._windowStateClient;
+    const titlebar = [platform?.ControlMessageAPI, platform?.UpdateAPI]
+      .map((api) => api?._updateUiClient)
+      .find((client) => typeof client?.updateTitlebarHeight === "function" &&
+        typeof client.setButtonsVisibility === "function");
+    if (!titlebar || typeof windowState?.getWindowState !== "function" ||
+        typeof windowState.setWindowState !== "function" ||
+        typeof windowState.closeWindow !== "function") return;
+
+    const controls = document.createElement("div");
+    controls.id = "auraglass-window-controls";
+    controls.hidden = true;
+    controls.innerHTML = `
+      <button type="button" aria-label="Minimizar" title="Minimizar">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9h10"/></svg>
+      </button>
+      <button type="button" aria-label="Maximizar" title="Maximizar">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="9" height="9" rx="1"/>
+          <path d="M6 3.5V2h8v8h-1.5" class="auraglass-restore-icon"/>
+        </svg>
+      </button>
+      <button type="button" aria-label="Cerrar" title="Cerrar">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+      </button>
+    `;
+    host.appendChild(controls);
+
+    const [minimize, maximize, close] = controls.querySelectorAll("button");
+    const minimizeState = 3;
+    const maximizeState = 2;
+    const restoreState = 1;
+    const syncMaximize = (state) => {
+      const maximized = state === maximizeState;
+      maximize.title = maximized ? "Restaurar ventana" : "Maximizar";
+      maximize.setAttribute("aria-label", maximize.title);
+      maximize.classList.toggle("auraglass-window-maximized", maximized);
+    };
+    const refresh = async () => syncMaximize((await windowState.getWindowState({})).state);
+    const reportError = (error) => console.warn("[AuraGlass] Window controls:", error);
+    let handlingAction = false;
+    const bind = (button, action) => {
+      button.addEventListener("click", async () => {
+        if (handlingAction) return;
+        handlingAction = true;
+        try {
+          await action();
+        } catch (error) {
+          reportError(error);
+        } finally {
+          handlingAction = false;
+        }
+      });
+    };
+    bind(minimize, () => windowState.setWindowState({ state: minimizeState }));
+    bind(maximize, async () => {
+      const { state } = await windowState.getWindowState({});
+      const nextState = state === maximizeState ? restoreState : maximizeState;
+      await windowState.setWindowState({ state: nextState });
+      syncMaximize(nextState);
+    });
+    bind(close, () => windowState.closeWindow({}));
+
+    const restoreNative = async () => {
+      await Promise.allSettled([
+        Promise.resolve().then(() => titlebar.updateTitlebarHeight({ height: 64 })),
+        Promise.resolve().then(() => titlebar.setButtonsVisibility({ showButtons: true })),
+      ]);
+    };
+    const syncOnResize = () => refresh().catch(reportError);
+    let nativeChangeStarted = false;
+    try {
+      await refresh();
+      if (!controls.isConnected) return;
+      // Collapse the native hit area so it cannot intercept clicks on the themed buttons.
+      nativeChangeStarted = true;
+      await titlebar.updateTitlebarHeight({ height: 1 });
+      await titlebar.setButtonsVisibility({ showButtons: false });
+      if (!controls.isConnected) {
+        await restoreNative();
+        mountTopbarButtons();
+        return;
+      }
+      controls.hidden = false;
+    } catch (error) {
+      controls.remove();
+      if (nativeChangeStarted) await restoreNative();
+      reportError(error);
+      return;
+    }
+
+    window.addEventListener("resize", syncOnResize);
+    const observer = new MutationObserver(() => {
+      if (controls.isConnected) return;
+      observer.disconnect();
+      window.removeEventListener("resize", syncOnResize);
+      restoreNative().then(() => {
+        if (window.document?.body) mountTopbarButtons();
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   function mountTopbarButtons() {
     const oldZenBtn = document.getElementById("auraglass-zen-btn");
     if (oldZenBtn) oldZenBtn.remove();
@@ -1184,6 +1291,7 @@
         globalNav.appendChild(btn);
       }
     }
+    mountWindowControls(globalNav);
   }
 
   // Keyboard shortcuts: Alt + S (Showcase), Esc (close Showcase)
