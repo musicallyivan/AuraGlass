@@ -1658,7 +1658,22 @@ body.auraglass-low-power #auraglass-bg-aurora {
 }
 
 /* Ctrl+K uses a separate search modal with its own surface and input. */
-:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA) {
+body:has(.search-modal-modalWrapper:focus-within, ._p8ywioveAdTZ8yZmPfr:focus-within,
+    .search-modal-input:focus, .QWeCmvys_7VINTbfUmGB:focus, .v2oO4ItuH_0zk3OFj5dh:focus) #main {
+  z-index: auto;
+}
+
+:is(.search-modal-modalWrapper, ._p8ywioveAdTZ8yZmPfr):focus-within,
+.ReactModal__Overlay:has(:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh):focus) {
+  z-index: 100 !important;
+}
+
+:is(.search-modal-modalWrapper, ._p8ywioveAdTZ8yZmPfr, .search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA):focus-within:not(:is(.search-modal-modalBeforeClose, .s75RW4QQV6LZ_NCdFtag)) {
+  opacity: 1 !important;
+}
+
+:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA),
+:where(.ReactModalPortal) [role="dialog"]:has(:is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh)):not(:has(:is(.search-modal-modalBase, ._ZcO2wuO5d8P3TbjEukA))) {
   background: linear-gradient(145deg, #24283e, #141727) !important;
   color: var(--spice-text, #f3f4ff) !important;
   border: 1px solid var(--auraglass-border-bright) !important;
@@ -1672,7 +1687,8 @@ body.auraglass-low-power #auraglass-bg-aurora {
   color: var(--spice-subtext, #c0c6df);
 }
 
-:is(.search-modal-searchBar, .TQb3mB9R6qGsxvPnCurA, .zi377dMLSwXnFiejYnRa) {
+:is(.search-modal-searchBar, .TQb3mB9R6qGsxvPnCurA, .zi377dMLSwXnFiejYnRa),
+:is(.search-modal-inputContainer, .kQ22nY00NOOrZjfmRP5J):has(> input) {
   min-height: 52px;
   background: #2d334c !important;
   color: var(--spice-text, #f3f4ff) !important;
@@ -1686,7 +1702,7 @@ body.auraglass-low-power #auraglass-bg-aurora {
 
 :is(.search-modal-input, .QWeCmvys_7VINTbfUmGB, .v2oO4ItuH_0zk3OFj5dh),
 :where(.ReactModalPortal) [role="dialog"] input[role="combobox"] {
-  background: #2d334c !important;
+  background: transparent !important;
   color: var(--spice-text, #f3f4ff) !important;
   font-size: 19px !important;
 }
