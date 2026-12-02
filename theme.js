@@ -1178,22 +1178,38 @@
     controls.id = "auraglass-window-controls";
     controls.hidden = true;
     controls.innerHTML = `
-      <button type="button" aria-label="Minimizar" title="Minimizar">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9h10"/></svg>
-      </button>
-      <button type="button" aria-label="Maximizar" title="Maximizar">
+      <button id="auraglass-app-menu-button" type="button" aria-label="Menú de Spotify"
+        title="Menú de Spotify" popovertarget="auraglass-app-menu">
         <svg viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="9" height="9" rx="1"/>
-          <path d="M6 3.5V2h8v8h-1.5" class="auraglass-restore-icon"/>
+          <circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/>
         </svg>
       </button>
-      <button type="button" aria-label="Cerrar" title="Cerrar">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
-      </button>
+      <div id="auraglass-app-menu" popover aria-label="Menú de Spotify">
+        <button type="button" data-window-action="preferences">Configuración</button>
+        <button type="button" data-window-action="reload">Recargar Spotify</button>
+        <button type="button" data-window-action="close">Salir</button>
+      </div>
+      <div class="auraglass-window-button-strip" role="group" aria-label="Controles de ventana">
+        <button type="button" aria-label="Minimizar" title="Minimizar">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9h10"/></svg>
+        </button>
+        <button type="button" aria-label="Maximizar" title="Maximizar">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="9" height="9" rx="1"/>
+            <path d="M6 3.5V2h8v8h-1.5" class="auraglass-restore-icon"/>
+          </svg>
+        </button>
+        <button type="button" aria-label="Cerrar" title="Cerrar">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+        </button>
+      </div>
     `;
     host.appendChild(controls);
 
-    const [minimize, maximize, close] = controls.querySelectorAll("button");
+    const [minimize, maximize, close] = controls.querySelectorAll(".auraglass-window-button-strip button");
+    const appMenu = controls.querySelector("#auraglass-app-menu");
+    const preferences = appMenu.querySelector('[data-window-action="preferences"]');
+    preferences.hidden = typeof platform.History?.push !== "function";
     const minimizeState = 3;
     const maximizeState = 2;
     const restoreState = 1;
@@ -1227,6 +1243,15 @@
       syncMaximize(nextState);
     });
     bind(close, () => windowState.closeWindow({}));
+    bind(preferences, () => {
+      appMenu.hidePopover();
+      platform.History.push("/preferences");
+    });
+    bind(appMenu.querySelector('[data-window-action="reload"]'), () => window.location.reload());
+    bind(appMenu.querySelector('[data-window-action="close"]'), () => {
+      appMenu.hidePopover();
+      return windowState.closeWindow({});
+    });
 
     const restoreNative = async () => {
       await Promise.allSettled([
@@ -1333,6 +1358,7 @@
       e.preventDefault();
       toggleShowcase();
     } else if (e.key === "Escape") {
+      if (document.getElementById("auraglass-app-menu")?.matches(":popover-open")) return;
       const showcase = document.getElementById("auraglass-showcase-overlay");
       if (showcase) showcase.classList.remove("auraglass-showcase-open");
       if (showcase) showcase.setAttribute("aria-hidden", "true");
