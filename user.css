@@ -314,7 +314,7 @@ body:not(.auraglass-disable-glass-headers) .main-view-container__scroll-node-chi
   app-region: no-drag;
 }
 
-#auraglass-window-button-strip button,
+.auraglass-window-button-strip button,
 #auraglass-app-menu-button {
   display: grid;
   place-items: center;
