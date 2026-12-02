@@ -1131,18 +1131,48 @@
       });
   }
 
-  async function mountWindowControls(host) {
+  async function mountWindowControls(host, attempt = 0) {
     if (!/Windows/i.test(navigator.userAgent) || document.getElementById("auraglass-window-controls")) return;
 
     const platform = Spicetify.Platform;
     const windowState = platform?.FocusMainWindowAPI?._windowStateClient;
-    const titlebar = [platform?.ControlMessageAPI, platform?.UpdateAPI]
-      .map((api) => api?._updateUiClient)
-      .find((client) => typeof client?.updateTitlebarHeight === "function" &&
-        typeof client.setButtonsVisibility === "function");
-    if (!titlebar || typeof windowState?.getWindowState !== "function" ||
+    const titlebarClients = [platform?.ControlMessageAPI, platform?.UpdateAPI]
+      .map((api) => api?._updateUiClient);
+    const updateHeight = titlebarClients
+      .filter((client) => typeof client?.updateTitlebarHeight === "function")
+      .map((client) => (height) => client.updateTitlebarHeight({ height }));
+    const updateVisibility = titlebarClients
+      .filter((client) => typeof client?.setButtonsVisibility === "function")
+      .map((client) => (showButtons) => client.setButtonsVisibility({ showButtons }));
+    const native = platform?.NativeAPI;
+    if (typeof native?.setWindowButtonsVisibility === "function") {
+      updateVisibility.push((show) => native.setWindowButtonsVisibility(show));
+    }
+
+    if (!updateHeight.length || !updateVisibility.length ||
+        typeof windowState?.getWindowState !== "function" ||
         typeof windowState.setWindowState !== "function" ||
-        typeof windowState.closeWindow !== "function") return;
+        typeof windowState.closeWindow !== "function") {
+      if (attempt < 5) {
+        setTimeout(() => {
+          if (host.isConnected) mountWindowControls(host, attempt + 1);
+        }, 1000);
+      }
+      return;
+    }
+
+    const applyNative = async (handlers, value) => {
+      let lastError;
+      for (const handler of handlers) {
+        try {
+          await handler(value);
+          return;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError;
+    };
 
     const controls = document.createElement("div");
     controls.id = "auraglass-window-controls";
@@ -1200,8 +1230,8 @@
 
     const restoreNative = async () => {
       await Promise.allSettled([
-        Promise.resolve().then(() => titlebar.updateTitlebarHeight({ height: 64 })),
-        Promise.resolve().then(() => titlebar.setButtonsVisibility({ showButtons: true })),
+        applyNative(updateHeight, 64),
+        applyNative(updateVisibility, true),
       ]);
     };
     const syncOnResize = () => refresh().catch(reportError);
@@ -1211,8 +1241,8 @@
       if (!controls.isConnected) return;
       // Collapse the native hit area so it cannot intercept clicks on the themed buttons.
       nativeChangeStarted = true;
-      await titlebar.updateTitlebarHeight({ height: 1 });
-      await titlebar.setButtonsVisibility({ showButtons: false });
+      await applyNative(updateHeight, 1);
+      await applyNative(updateVisibility, false);
       if (!controls.isConnected) {
         await restoreNative();
         mountTopbarButtons();
