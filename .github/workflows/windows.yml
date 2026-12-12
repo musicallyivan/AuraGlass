@@ -1,0 +1,32 @@
+name: Test Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [web/presentacion-auraglass]
+    paths: ['packaging/windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build installer and manifests
+        working-directory: packaging/windows
+        shell: pwsh
+        run: |
+          if (!(Get-Command makensis -ErrorAction Ignore)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE) { throw 'NSIS installation failed' }
+            $env:Path += ";${env:ProgramFiles(x86)}\NSIS"
+          }
+          python build.py
+      - name: Test silent installation and removal
+        working-directory: packaging/windows
+        run: ./test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AuraGlass-Windows
+          path: |
+            packaging/windows/*-Setup.exe
+            packaging/windows/manifests/

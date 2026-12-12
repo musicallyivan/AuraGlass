@@ -41,6 +41,7 @@ Necesitas Spotify de escritorio y <a href="https://spicetify.app/docs/getting-st
   if ($LASTEXITCODE -or !$config) { throw 'Comprueba la instalación de Spotify y Spicetify.' }
   $themes = Join-Path (Split-Path ($config | Select-Object -Last 1)) 'Themes'
   $target = Join-Path $themes 'AuraGlass'
+  if (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\musicallyivan.AuraGlass") { throw "AuraGlass ya tiene instalador. Actualízalo desde WinGet." }
   $stage = Join-Path $themes ([guid]::NewGuid().ToString())
   $base = 'https://raw.githubusercontent.com/musicallyivan/AuraGlass/de1e990cf24196d3e282c65ff87c45d0c2c6bf32'
   $files = @{
