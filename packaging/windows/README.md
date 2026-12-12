@@ -1,11 +1,20 @@
-# Windows package candidate
+# Windows installer and WinGet
 
-This is an unpublished candidate. Confirm the version, publisher and license before submission. The release URL is reserved for a future upload.
+The [preview](https://github.com/musicallyivan/AuraGlass/releases/tag/v1.0.0-preview.1) is unsigned. The checked-in manifests are development examples. Their stable download URL is reserved and their digest must change after signing.
 
-Run `python build.py` with NSIS 3 on PATH. The executable is unsigned. Every rebuild updates the manifest hash. Keep the executable and manifests together.
+## Build and test
 
-Use a disposable Windows account with WinGet and run `./test.ps1` from PowerShell. The Windows workflow does this on a clean runner. It checks manifest validity, existing files, silent install, reinstall, registry entries and removal. It does not test Spotify rendering or a real upgrade between versions.
+Run `python build.py` with NSIS 3 on PATH. Use a disposable Windows account with WinGet to run `./test.ps1`. The Windows workflow checks the manifest, verifies that a manual installation is preserved, tests silent installation and reinstallation, checks file hashes and tests removal. A reinstall does not test upgrades between versions or Spotify rendering.
 
-Before releasing, test with desktop Spotify and Spicetify using the default configuration path. The installer only copies the three theme files. Activate them using the manual commands in the repository README. Switch to another theme before uninstalling. Verify that Spotify reopens and the new theme works.
+## Configure signing after acceptance
 
-After approval, attach the tested executable to the matching GitHub release. Check the public URL and SHA-256, test installation from the local manifest with WinGet in a clean VM, then submit only the manifests tree to microsoft/winget-pkgs. Wait for acceptance before advertising the package.
+1. Connect the official repository through the SignPath GitHub integration. Limit the signing policy to reviewed main builds from the Windows installer workflow. Require manual approval and MFA.
+2. Configure the default artifact as a ZIP with one AuraGlass installer at the root. Require product AuraGlass and the release version, sign the executable with timestamping and preserve its name. Confirm the certificate name before signing.
+3. In GitHub Actions settings add repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG`. Store the submitter token in the Actions secret `SIGNPATH_API_TOKEN`. Never give the submitter approval rights.
+4. Run Windows installer on main with the sign option. Approve the reviewed request in SignPath. Confirm the exact publisher and update the code signing policy and download page with the foundation attribution only after acceptance.
+
+## Stable release
+
+Download the AuraGlass-signed-WinGet artifact. The job checks Authenticode, timestamp, publisher and version before regenerating manifests from the signed bytes. Test in Spotify with the default Spicetify path. Publish that exact executable as the v1.0.0 release asset without rebuilding it.
+
+From the extracted artifact directory run the repository script `packaging/windows/check-release.ps1` by absolute path. It verifies the public download against the signed file and manifest. On a clean Windows VM test `winget install --manifest manifests/m/musicallyivan/AuraGlass/1.0.0` and uninstallation. Submit only the generated manifests to microsoft/winget-pkgs after those checks pass. Wait for acceptance before advertising the package.

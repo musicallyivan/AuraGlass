@@ -20,6 +20,12 @@
 
 ## 📦 Installation
 
+### Windows preview
+
+[Download the unsigned preview and check its SHA-256](https://github.com/musicallyivan/AuraGlass/releases/tag/v1.0.0-preview.1). Windows may warn about the unknown publisher. Install Spicetify first and move any existing manual AuraGlass folder outside Themes. After setup, run the activation commands on the release page.
+
+WinGet can install Spicetify. AuraGlass itself is not yet listed. The [Windows workflow](https://github.com/musicallyivan/AuraGlass/actions/workflows/windows.yml) builds and tests the installer. See the [packaging guide](packaging/windows/README.md) for signing and WinGet validation.
+
 ### Via Spicetify Marketplace
 1. Open **Spotify** and go to **Marketplace** → **Themes**.
 2. Search for **AuraGlass** and click **Install**.
@@ -49,6 +55,8 @@ AuraGlass supports keyboard focus, reduced motion preferences, and a Low Power M
 AuraGlass source code is available under the [MIT License](LICENSE). Third-party artwork and trademarks shown in screenshots belong to their respective owners.
 
 ## Code signing policy
+
+We plan to use [SignPath Foundation](https://signpath.org/) for future releases, subject to acceptance. The preview has no SignPath signature.
 
 The [Windows preview](https://github.com/musicallyivan/AuraGlass/releases/tag/v1.0.0-preview.1) is unsigned. Check its SHA-256 against the release notes before installing. The [NSIS installer](packaging/windows/AuraGlass.nsi) copies the theme files into the current user's Spicetify folder and registers a Windows uninstaller. Switch themes before uninstalling from Windows Settings.
 

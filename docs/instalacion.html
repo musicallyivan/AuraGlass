@@ -20,11 +20,25 @@
 <main><h1>Instalación</h1>
 <p>Elige cómo instalar AuraGlass en Spotify de escritorio.</p>
 <article class="guide">
-<details open><summary>Marketplace</summary>
+<details open>
+<summary>Instalador de Windows · Vista previa</summary>
+<p>La versión 1.0.0 Preview 1 está <strong class="warning">sin firmar</strong>. Windows puede mostrar una advertencia. La firma con SignPath Foundation está pendiente y AuraGlass aún no está en el catálogo de WinGet.</p>
+<p><a href="https://github.com/musicallyivan/AuraGlass/releases/tag/v1.0.0-preview.1">Ver descarga y SHA-256 en GitHub ↗</a></p>
+<ol>
+<li>Instala <a href="https://spicetify.app/docs/getting-started/">Spicetify</a> y mueve cualquier carpeta AuraGlass anterior fuera de Themes.</li>
+<li>Compara el SHA-256 del archivo con el de la versión publicada. Si coinciden, ejecuta el instalador.</li>
+<li>Activa el tema en PowerShell.</li>
+</ol>
+<pre>spicetify config current_theme AuraGlass color_scheme AuraGlass inject_css 1 replace_colors 1 inject_theme_js 1
+spicetify backup apply</pre>
+<p>Para desinstalarlo, cambia primero de tema y quita AuraGlass desde Aplicaciones instaladas en Windows.</p>
+<a href="https://github.com/musicallyivan/AuraGlass#code-signing-policy">Política de firma y privacidad</a>
+</details>
+<details><summary>Marketplace</summary>
 Necesitas Spotify de escritorio y <a href="https://spicetify.app/docs/getting-started/">Spicetify con Marketplace</a>.
 <ol><li>Abre Spotify y entra en <b>Marketplace</b>.</li><li>Selecciona <b>Themes</b> y busca <b>AuraGlass</b>.</li><li>Pulsa <b>Install</b> y acepta la recarga si se solicita.</li></ol>
 </details>
-<details open>
+<details>
 <summary>PowerShell + WinGet · Windows</summary>
 <p>Abre Spotify de escritorio, inicia sesión y ciérralo. Abre PowerShell sin permisos de administrador y pega el bloque completo. Necesitas WinGet si aún no tienes Spicetify.</p>
 <p>El comando instala Spicetify si falta, descarga y verifica AuraGlass desde GitHub y activa el tema. Si ya hay una carpeta AuraGlass, la guarda como copia. Spotify puede reiniciarse.</p>
@@ -41,7 +55,7 @@ Necesitas Spotify de escritorio y <a href="https://spicetify.app/docs/getting-st
   if ($LASTEXITCODE -or !$config) { throw 'Comprueba la instalación de Spotify y Spicetify.' }
   $themes = Join-Path (Split-Path ($config | Select-Object -Last 1)) 'Themes'
   $target = Join-Path $themes 'AuraGlass'
-  if (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\musicallyivan.AuraGlass") { throw "AuraGlass ya tiene instalador. Actualízalo desde WinGet." }
+  if (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\musicallyivan.AuraGlass") { throw "AuraGlass ya tiene instalador. Desinstálalo desde Windows antes de usar este método." }
   $stage = Join-Path $themes ([guid]::NewGuid().ToString())
   $base = 'https://raw.githubusercontent.com/musicallyivan/AuraGlass/de1e990cf24196d3e282c65ff87c45d0c2c6bf32'
   $files = @{

@@ -65,3 +65,4 @@ article{padding:20px}
 #command{max-height:210px;overflow:auto;line-height:1.55}
 #copy{background:#7042e8;margin-right:10px}
 #copy:before{display:none}
+.guide strong.warning{display:inline;font-size:inherit;color:#ffd69e}

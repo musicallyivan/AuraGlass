@@ -25,7 +25,7 @@ folder.mkdir(parents=True, exist_ok=True)
 
 
 def manifest(kind, suffix, fields):
-    schema = f"https://aka.ms/winget-manifest.{kind.lower()}.1.10.0.schema.json"
+    schema = f"https://aka.ms/winget-manifest.{kind}.1.10.0.schema.json"
     (folder / f"{package}{suffix}.yaml").write_text(
         f"# yaml-language-server: $schema={schema}\n"
         f"PackageIdentifier: {package}\nPackageVersion: {version}\n"
