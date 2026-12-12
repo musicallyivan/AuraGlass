@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: musicallyivan.AuraGlass
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: musicallyivan
+PackageName: AuraGlass
+PackageUrl: https://github.com/musicallyivan/AuraGlass
+License: MIT
+LicenseUrl: https://github.com/musicallyivan/AuraGlass/blob/main/LICENSE
+PublisherUrl: https://github.com/musicallyivan
+ShortDescription: Frosted glass theme for Spotify desktop with Spicetify.
+Description: Installs the theme files in the default per-user Spicetify folder. Activate the theme using the commands in the project README.
+Tags:
+- spicetify
+- spotify
+- theme
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
