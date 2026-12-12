@@ -30,7 +30,7 @@ manifest("defaultLocale", ".locale.en-US", f"""PackageLocale: en-US
 Publisher: musicallyivan
 PackageName: AuraGlass
 PackageUrl: {repo}
-License: Proprietary
+License: MIT
 ShortDescription: Frosted glass theme for Spotify desktop with Spicetify.
 Description: Installs the theme files in the default per-user Spicetify folder. Activate the theme using the commands in the project README.
 Tags:
