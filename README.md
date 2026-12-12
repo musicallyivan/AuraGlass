@@ -46,4 +46,14 @@ AuraGlass supports keyboard focus, reduced motion preferences, and a Low Power M
 
 ## 📄 License
 
-This repository does not currently include a license. Please contact the maintainer before reusing or redistributing its code or assets.
+AuraGlass source code is available under the [MIT License](LICENSE). Third-party artwork and trademarks shown in screenshots belong to their respective owners.
+
+## Code signing policy
+
+The [Windows preview](https://github.com/musicallyivan/AuraGlass/releases/tag/v1.0.0-preview.1) is unsigned. Check its SHA-256 against the release notes before installing. The [NSIS installer](packaging/windows/AuraGlass.nsi) copies the theme files into the current user's Spicetify folder and registers a Windows uninstaller. Switch themes before uninstalling from Windows Settings.
+
+[Musically Ivan](https://github.com/musicallyivan) maintains the code, reviews external contributions and is responsible for approving signing requests. Only installer builds traceable to reviewed source in this repository are eligible for signing. Each signing request requires manual approval. Team members must use multi-factor authentication on GitHub and the signing service.
+
+### Privacy
+
+The installer operates locally and sends no telemetry. The theme saves preferences in local storage and loads cover images using URLs supplied by Spotify. Image requests may disclose the user's IP address to the image host. See [Spotify's privacy policy](https://www.spotify.com/legal/privacy-policy/). AuraGlass has no separate analytics service.
