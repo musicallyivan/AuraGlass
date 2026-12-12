@@ -2,7 +2,7 @@
 
 **AuraGlass** transforms Spotify into a modern **Apple Music / VisionOS Frosted Glass** experience with a live breathing album-art backdrop, automatic song color extraction, Apple Music style blurred lyrics, a fullscreen LP Vinyl Showcase mode, and an integrated **AuraGlass Studio** control panel.
 
-![AuraGlass Preview](preview.png)
+![AuraGlass Preview](PREVIEW.png)
 
 ---
 
