@@ -42,6 +42,21 @@ jobs:
             $env:Path += ";${env:ProgramFiles(x86)}\NSIS"
           }
           python build.py
+      - name: Ensure WinGet is available
+        run: |
+          if (!(Get-Command winget -ErrorAction Ignore)) {
+            Install-Module Microsoft.WinGet.Client -Scope CurrentUser -Force -Repository PSGallery
+            Repair-WinGetPackageManager -Latest -Force
+          }
+          winget --version
+      - name: Check that unsigned files fail verification
+        run: |
+          try {
+            ./verify.ps1 (Get-Item *-Setup.exe).FullName
+            throw 'Unexpected signature'
+          } catch {
+            if ($_.Exception.Message -ne 'Expected a trusted, timestamped Authenticode signature.') { throw }
+          }
       - name: Validate manifests and test unsigned installer
         run: ./test.ps1
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

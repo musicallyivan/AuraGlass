@@ -1,6 +1,10 @@
 # Run only in a clean Windows test account.
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'Windows required' }
+trap {
+  if ($env:GITHUB_ACTIONS) { Write-Host "::error::Line $($_.InvocationInfo.ScriptLineNumber) $($_.Exception.Message)" }
+  break
+}
 Set-Location $PSScriptRoot
 $theme = Join-Path $env:APPDATA 'spicetify\Themes\AuraGlass'
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\musicallyivan.AuraGlass'
@@ -11,8 +15,9 @@ $hash = (Get-FileHash $exe.FullName).Hash
 if (!(Select-String -Path "$folder/*.installer.yaml" -SimpleMatch "InstallerSha256: $hash")) {
   throw 'Manifest hash mismatch'
 }
-winget validate --manifest $folder
-if ($LASTEXITCODE) { throw 'Invalid manifest' }
+$result = winget validate --manifest (Resolve-Path $folder).Path --disable-interactivity
+if ($LASTEXITCODE) { throw "WinGet validation failed: $($result -join ' ')" }
+$result
 
 function Run-Setup($file, $expected) {
   $process = Start-Process -FilePath $file -ArgumentList '/S' -Wait -PassThru
