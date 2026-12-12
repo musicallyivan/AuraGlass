@@ -59,3 +59,9 @@ article{padding:20px}
 .actions{gap:8px}
 .primary,.secondary{padding:14px;font-size:14px;gap:6px}
 }
+.guide summary{font-size:19px;font-weight:600;padding:14px 0}
+.guide details:first-child summary{border:0}
+.guide p{text-wrap:initial;margin-top:0}
+#command{max-height:210px;overflow:auto;line-height:1.55}
+#copy{background:#7042e8;margin-right:10px}
+#copy:before{display:none}

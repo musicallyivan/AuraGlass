@@ -46,3 +46,19 @@ if (demo) {
     demo.style.setProperty('--opacity', event.target.value + '%')
   }
 }
+
+const copy = document.querySelector('#copy')
+if (copy) {
+  const command = document.querySelector('#command')
+  const status = document.querySelector('[role="status"]')
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent)
+      status.textContent = 'Comando copiado'
+    } catch {
+      command.focus()
+      window.getSelection().selectAllChildren(command)
+      status.textContent = 'Pulsa Ctrl+C para copiar la selección.'
+    }
+  }
+}
