@@ -1,4 +1,5 @@
 """Build the Windows installer and bind the WinGet manifest to its exact bytes."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -8,8 +9,16 @@ os.chdir(Path(__file__).resolve().parent)
 version = "1.0.0"
 package = "musicallyivan.AuraGlass"
 repo = "https://github.com/musicallyivan/AuraGlass"
-subprocess.run(["makensis", "-V2", f"-DVERSION={version}", "AuraGlass.nsi"], check=True)
+parser = argparse.ArgumentParser()
+parser.add_argument("--signed", action="store_true", help="Package verified SignPath output")
+args = parser.parse_args()
 exe = Path(f"AuraGlass-{version}-Setup.exe")
+if args.signed:
+    signed = Path("signed") / exe
+    subprocess.run(["pwsh", "-NoProfile", "-File", "verify.ps1", str(signed)], check=True)
+    exe.write_bytes(signed.read_bytes())
+else:
+    subprocess.run(["makensis", "-V2", f"-DVERSION={version}", "AuraGlass.nsi"], check=True)
 digest = hashlib.sha256(exe.read_bytes()).hexdigest().upper()
 folder = Path("manifests/m/musicallyivan/AuraGlass") / version
 folder.mkdir(parents=True, exist_ok=True)
@@ -31,6 +40,8 @@ Publisher: musicallyivan
 PackageName: AuraGlass
 PackageUrl: {repo}
 License: MIT
+LicenseUrl: {repo}/blob/main/LICENSE
+PublisherUrl: https://github.com/musicallyivan
 ShortDescription: Frosted glass theme for Spotify desktop with Spicetify.
 Description: Installs the theme files in the default per-user Spicetify folder. Activate the theme using the commands in the project README.
 Tags:

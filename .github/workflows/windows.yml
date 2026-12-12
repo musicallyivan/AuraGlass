@@ -1,19 +1,40 @@
-name: Test Windows installer
+name: Windows installer
 on:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Request a SignPath signature from main
+        type: boolean
+        default: false
   push:
-    branches: [web/presentacion-auraglass]
-    paths: ['packaging/windows/**', '.github/workflows/windows.yml']
+    branches: [main, web/presentacion-auraglass]
+    paths: ['packaging/windows/**', '.github/workflows/windows.yml', 'theme.js', 'user.css', 'color.ini']
 permissions:
   contents: read
+  actions: read
 jobs:
   installer:
     runs-on: windows-2025
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build installer and manifests
-        working-directory: packaging/windows
+    timeout-minutes: 90
+    defaults:
+      run:
         shell: pwsh
+        working-directory: packaging/windows
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check signing configuration
+        if: inputs.sign
+        env:
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/main' -or !$env:ORG -or !$env:PROJECT -or !$env:POLICY) {
+            throw 'Signing requires main and a configured SignPath project.'
+          }
+      - name: Build installer
         run: |
           if (!(Get-Command makensis -ErrorAction Ignore)) {
             choco install nsis -y --no-progress
@@ -21,12 +42,37 @@ jobs:
             $env:Path += ";${env:ProgramFiles(x86)}\NSIS"
           }
           python build.py
-      - name: Test silent installation and removal
-        working-directory: packaging/windows
+      - name: Validate manifests and test unsigned installer
         run: ./test.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: unsigned
         with:
-          name: AuraGlass-Windows
+          name: AuraGlass-unsigned
+          path: packaging/windows/*-Setup.exe
+          if-no-files-found: error
+      - name: Request signature
+        if: inputs.sign && github.ref == 'refs/heads/main'
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: packaging/windows/signed
+      - name: Verify signature, regenerate WinGet hashes and retest
+        if: inputs.sign
+        run: |
+          python build.py --signed
+          if ($LASTEXITCODE) { throw 'Signature verification failed' }
+          ./test.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: inputs.sign
+        with:
+          name: AuraGlass-signed-WinGet
+          if-no-files-found: error
           path: |
             packaging/windows/*-Setup.exe
             packaging/windows/manifests/
